@@ -16,12 +16,15 @@ public final class RecipeGraphics {
     public static boolean control() { return Screen.hasControlDown(); }
     public static boolean shift() { return Screen.hasShiftDown(); }
 
-    public static void gas(Object graphics, Font font, int x, int y, CustomRecipe.In input) {
+    public static void gasSlot(Object graphics, int x, int y) {
+        SccGui.slotAround((GuiGraphics) graphics, x, y);
+    }
+
+    public static void gasIcon(Object graphics, Font font, int x, int y, CustomRecipe.In input) {
         var gui = (GuiGraphics) graphics;
-        SccGui.slotAround(gui, x, y);
-        gui.fill(x - 1, y - 1, x + 17, y, 0xffb492dc);
-        if (input != null) {
-            SccGui.chemicalIcon(gui, font, SubstanceItem.chemicalOf(input.item()), x, y, input.count());
+        gui.renderItem(input.item().display(), x, y);
+        if (input.count() > 1) {
+            SccGui.count(gui, font, x - 1, y - 1, SccGui.shortNumber(input.count()));
         }
     }
 
@@ -38,6 +41,6 @@ public final class RecipeGraphics {
 
     public static void tagTooltip(Object graphics, Font font, int x, int y, String tag, int count) {
         SccGui.tooltip((GuiGraphics) graphics, font, List.of(Component.literal("#" + tag),
-            Component.literal(count + "Ã—"), Component.translatable("gash_scc_additions.tag.cycle")), x, y);
+            Component.literal(count + "×"), Component.translatable("gash_scc_additions.tag.cycle")), x, y);
     }
 }

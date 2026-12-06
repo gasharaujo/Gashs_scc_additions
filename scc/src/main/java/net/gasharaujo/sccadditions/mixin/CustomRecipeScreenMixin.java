@@ -262,12 +262,26 @@ abstract class CustomRecipeScreenMixin extends SccContainerScreen<CustomRecipeMe
         info.cancel();
     }
 
-    @Inject(method = "sccRender", at = @At("HEAD"))
-    private void sccAdditions$render(@Coerce Object graphics, int mouseX, int mouseY, float partial, CallbackInfo info) {
+    @Inject(method = "renderBg", at = @At("TAIL"))
+    private void sccAdditions$renderGasSlots(@Coerce Object graphics, float partial, int mouseX, int mouseY,
+                                             CallbackInfo info) {
         if (!sccAdditions$gasSlots()) return;
         for (int index = 0; index < sccAdditions$gases.length; index++) {
             var area = sccAdditions$area(index);
-            RecipeGraphics.gas(graphics, font, area.getX() + 1, area.getY() + 1, sccAdditions$gases[index]);
+            RecipeGraphics.gasSlot(graphics, area.getX() + 1, area.getY() + 1);
+        }
+    }
+
+    @Inject(method = "sccRender", at = @At(value = "INVOKE",
+        target = "Lde/scc/calculator/client/screen/CustomRecipeScreen;labelBook()V"))
+    private void sccAdditions$renderGasIcons(@Coerce Object graphics, int mouseX, int mouseY, float partial,
+                                             CallbackInfo info) {
+        for (int index = 0; index < sccAdditions$gases.length; index++) {
+            var gas = sccAdditions$gases[index];
+            if (gas != null) {
+                var area = sccAdditions$area(index);
+                RecipeGraphics.gasIcon(graphics, font, area.getX() + 1, area.getY() + 1, gas);
+            }
         }
     }
 

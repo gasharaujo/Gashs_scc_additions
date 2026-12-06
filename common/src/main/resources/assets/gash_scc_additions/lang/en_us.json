@@ -1,6 +1,6 @@
 {
   "gash_scc_additions.gas": "Mekanism chemical input",
   "gash_scc_additions.gas.pick": "Click to choose a chemical or drag it from JEI",
-  "gash_scc_additions.gas.amount": "Middle click to type the amount or scroll. Shift Ã—100, Ctrl Ã—1000",
+  "gash_scc_additions.gas.amount": "Middle click to type the amount or scroll. Shift ×100, Ctrl ×1000",
   "gash_scc_additions.tag.cycle": "Ctrl + middle click to cycle item tags"
 }

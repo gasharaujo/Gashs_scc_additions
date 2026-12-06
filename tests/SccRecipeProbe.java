@@ -84,6 +84,7 @@ public final class SccRecipeProbe {
             "18 item inputs plus 2 chemicals and chemical output survive disk codec");
         long inserted = calculator.pushChemical("mekanism:hydrogen", 234, false);
         require(inserted == 234, "SCC inserts the recipe chemical into its facing tank");
+        SccStorageChecks.verify(level, pos.offset(5, 0, 5));
         System.out.println("[scc-additions-probe] PASS tag codec, planner, order validation, routing and chemical tank insertion");
     }
 

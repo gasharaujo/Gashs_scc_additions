@@ -16,6 +16,7 @@ import mezz.jei.api.runtime.IIngredientListOverlay;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.gasharaujo.sccadditions.JeiIngredients;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,6 +31,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 @Mod(value = "sccadditionsclientprobe", dist = Dist.CLIENT)
 public final class SccClientProbe {
     private boolean checked;
+    private CustomRecipeScreen renderedEditor;
+    private int renderTicks;
 
     public SccClientProbe() {
         NeoForge.EVENT_BUS.addListener(this::tick);
@@ -37,6 +40,19 @@ public final class SccClientProbe {
 
     private void tick(ClientTickEvent.Post event) {
         var minecraft = Minecraft.getInstance();
+        if (renderedEditor != null) {
+            require(minecraft.screen == renderedEditor, "chemical editor is open");
+            if (--renderTicks == 0) {
+                renderedEditor = null;
+                Screenshot.grab(minecraft.gameDirectory, minecraft.getMainRenderTarget(), message -> {
+                    var directory = new java.io.File(minecraft.gameDirectory, "screenshots");
+                    String[] images = directory.list((parent, name) -> name.endsWith(".png"));
+                    require(images != null && images.length > 0, "chemical editor screenshot saved: " + message.getString());
+                    System.out.println("[scc-additions-client-probe] PASS JEI fluid, chemical editor slots, recipe import and rendering");
+                });
+            }
+            return;
+        }
         if (checked || minecraft.level == null || minecraft.player == null) return;
         checked = true;
         try {
@@ -61,6 +77,7 @@ public final class SccClientProbe {
             require(MekChemicals.loaded(), "Mekanism API active");
             Inventory inventory = minecraft.player.getInventory();
             var screen = new CustomRecipeScreen(new CustomRecipeMenu(1, inventory, BlockPos.ZERO), inventory, Component.empty());
+            minecraft.setScreen(screen);
             var slots = screen.sccGhostSlots();
             var gas = slots.stream().filter(slot -> slot.acceptChemical() != null && slot.acceptFluid() == null).toList();
             require(gas.size() == 2, "two dedicated chemical ghost slots");
@@ -88,7 +105,14 @@ public final class SccClientProbe {
                 .anyMatch(note -> note.chemical().equals("mekanism:oxygen") && note.mbPerRun() == 125),
                 "SCC planner registers the custom gas input");
 
-            System.out.println("[scc-additions-client-probe] PASS JEI fluid, chemical editor slots and recipe import");
+            var input = gas.getFirst().area();
+            var result = slots.getFirst().area();
+            var window = minecraft.getWindow();
+            System.out.printf("[scc-additions-client-probe] icon coordinates %d %d %d %d %d %d%n",
+                input.getX() + 1, input.getY() + 1, result.getX() + 1, result.getY() + 1,
+                window.getGuiScaledWidth(), window.getGuiScaledHeight());
+            renderedEditor = screen;
+            renderTicks = 10;
         } catch (ReflectiveOperationException | RuntimeException problem) {
             throw new AssertionError("[scc-additions-client-probe] verification failed", problem);
         }

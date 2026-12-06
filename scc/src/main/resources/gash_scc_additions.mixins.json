@@ -6,7 +6,10 @@
   "mixins": [
     "CustomRecipeMixin",
     "CustomCalculatorMixin",
-    "CustomRoutingMixin"
+    "CustomRoutingMixin",
+    "ItemStorageMixin",
+    "ChemicalStorageMixin",
+    "StorageVoidMixin"
   ],
   "client": [
     "CustomRecipeScreenMixin",
