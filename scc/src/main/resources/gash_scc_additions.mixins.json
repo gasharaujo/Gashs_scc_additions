@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.gasharaujo.sccadditions.mixin",
+  "plugin": "net.gasharaujo.sccadditions.mixin.OptionalMixins",
+  "mixins": [
+    "CustomRecipeMixin",
+    "CustomCalculatorMixin",
+    "CustomRoutingMixin"
+  ],
+  "client": [
+    "CustomRecipeScreenMixin",
+    "JeiRuntimeMixin",
+    "JeiTransferMixin",
+    "SccClientEventsMixin",
+    "TerminalScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

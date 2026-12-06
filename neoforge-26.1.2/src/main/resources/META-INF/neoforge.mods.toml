@@ -1,0 +1,56 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+issueTrackerURL = "https://github.com/Gasharaujo/Gashs_scc_additions/issues"
+
+[[mods]]
+modId = "gash_scc_additions"
+version = "${version}"
+displayName = "Gash's SCC Additions"
+authors = "Gasharaujo"
+description = "SCC recipe and terminal integrations for Gash's Super Pylons."
+
+[[dependencies.gash_scc_additions]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${loader},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.gash_scc_additions]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft}]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.gash_scc_additions]]
+modId = "gash_super_pylons"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.gash_scc_additions]]
+modId = "scc"
+type = "optional"
+versionRange = "[1.6.5,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.gash_scc_additions]]
+modId = "jei"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.gash_scc_additions]]
+modId = "mekanism"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[mixins]]
+config = "gash_scc_additions.mixins.json"

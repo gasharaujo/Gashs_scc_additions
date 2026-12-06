@@ -1,0 +1,44 @@
+version = '1.0.0'
+group = 'net.gasharaujo.sccadditions'
+base.archivesName = "gash_scc_additions-${loaderName}-${minecraftVersion}"
+def targetJava = providers.gradleProperty('javaVersion').get().toInteger()
+java.toolchain.languageVersion = JavaLanguageVersion.of(targetJava)
+
+sourceSets.main.resources.srcDir '../common/src/main/resources'
+if (project.hasProperty('sccFileId')) {
+    sourceSets.main.java.srcDir '../scc/src/main/java'
+    sourceSets.main.resources.srcDir '../scc/src/main/resources'
+    repositories {
+        maven {
+            url = 'https://www.cursemaven.com'
+            content { includeGroup 'curse.maven' }
+        }
+        maven {
+            url = 'https://maven.blamejared.com'
+            content { includeGroup 'mezz.jei' }
+        }
+    }
+    dependencies {
+        def sccJar = providers.gradleProperty('sccJar').orNull
+        if (sccJar) compileOnly files(sccJar)
+        else compileOnly("curse.maven:scc-super-cool-calculator-1696954:${sccFileId}") { transitive = false }
+
+        def jeiJar = providers.gradleProperty('jeiJar').orNull
+        if (jeiJar) compileOnly files(jeiJar)
+        else {
+            compileOnly "mezz.jei:jei-${minecraftVersion}-common-api:${jeiVersion}"
+            compileOnly "mezz.jei:jei-${minecraftVersion}-neoforge-api:${jeiVersion}"
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = targetJava
+}
+
+processResources {
+    def values = [version: project.version, minecraft: minecraftVersion, loader: loaderVersion]
+    inputs.properties(values)
+    filesMatching('META-INF/*.toml') { expand(values) }
+}
