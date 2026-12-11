@@ -5,6 +5,7 @@ import de.scc.calculator.compat.mekanism.MekChemicals;
 import de.scc.calculator.network.CustomRecipe;
 import de.scc.calculator.network.SubstanceItem;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,6 +16,10 @@ public final class RecipeGraphics {
 
     public static boolean control() { return Screen.hasControlDown(); }
     public static boolean shift() { return Screen.hasShiftDown(); }
+
+    public static void stockCount(Object graphics, int x, int y, long count) {
+        SccGui.count((GuiGraphics) graphics, Minecraft.getInstance().font, x - 1, y - 1, SccGui.shortNumber(count));
+    }
 
     public static void gasSlot(Object graphics, int x, int y) {
         SccGui.slotAround((GuiGraphics) graphics, x, y);

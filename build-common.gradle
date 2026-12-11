@@ -1,4 +1,4 @@
-version = '1.0.0'
+version = '1.1.0'
 group = 'net.gasharaujo.sccadditions'
 base.archivesName = "gash_scc_additions-${loaderName}-${minecraftVersion}"
 def targetJava = providers.gradleProperty('javaVersion').get().toInteger()
@@ -29,6 +29,10 @@ if (project.hasProperty('sccFileId')) {
             compileOnly "mezz.jei:jei-${minecraftVersion}-common-api:${jeiVersion}"
             compileOnly "mezz.jei:jei-${minecraftVersion}-neoforge-api:${jeiVersion}"
         }
+
+        def emiJar = providers.gradleProperty('emiJar').orNull
+        if (emiJar) compileOnly files(emiJar)
+        else compileOnly("curse.maven:${emiProject}:${emiFileId}") { transitive = false }
     }
 }
 

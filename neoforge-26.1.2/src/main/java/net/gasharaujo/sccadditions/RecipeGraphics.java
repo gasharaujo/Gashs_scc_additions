@@ -16,6 +16,10 @@ public final class RecipeGraphics {
     public static boolean control() { return Minecraft.getInstance().hasControlDown(); }
     public static boolean shift() { return Minecraft.getInstance().hasShiftDown(); }
 
+    public static void stockCount(Object graphics, int x, int y, long count) {
+        SccGui.count((GuiGraphicsExtractor) graphics, Minecraft.getInstance().font, x - 1, y - 1, SccGui.shortNumber(count));
+    }
+
     public static void gasSlot(Object graphics, int x, int y) {
         SccGui.slotAround((GuiGraphicsExtractor) graphics, x, y);
     }

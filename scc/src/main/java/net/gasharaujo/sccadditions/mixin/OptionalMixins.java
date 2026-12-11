@@ -12,6 +12,7 @@ public final class OptionalMixins implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String target, String mixin) {
         if (!present(target)) return false;
+        if (mixin.endsWith("WirelessStockMixin")) return present("de.scc.calculator.network.WirelessAccess");
         return !(mixin.endsWith("JeiRuntimeMixin") || mixin.endsWith("JeiTransferMixin")
                 || mixin.endsWith("SccClientEventsMixin"))
             || present("mezz.jei.api.runtime.IJeiRuntime");

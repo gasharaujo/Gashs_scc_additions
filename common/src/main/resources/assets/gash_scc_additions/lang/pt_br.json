@@ -2,5 +2,8 @@
   "gash_scc_additions.gas": "Entrada de gás do Mekanism",
   "gash_scc_additions.gas.pick": "Clique para escolher um gás ou arraste do JEI",
   "gash_scc_additions.gas.amount": "Digite com o clique do meio ou role para mudar a quantidade. Shift ×100, Ctrl ×1000",
-  "gash_scc_additions.tag.cycle": "Ctrl + clique do meio para alternar a tag do item"
+  "gash_scc_additions.tag.cycle": "Ctrl + clique do meio para alternar a tag do item",
+  "gash_scc_additions.wireless.unavailable": "Terminal wireless sem antena acessível",
+  "gash_scc_additions.wireless.offline": "A rede do SCC está offline",
+  "gash_scc_additions.wireless.full": "Sem espaço para este item no inventário"
 }

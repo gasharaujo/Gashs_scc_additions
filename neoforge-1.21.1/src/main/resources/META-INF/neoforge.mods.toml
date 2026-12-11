@@ -8,7 +8,7 @@ modId = "gash_scc_additions"
 version = "${version}"
 displayName = "Gash's SCC Additions"
 authors = "Gasharaujo"
-description = "SCC recipe and terminal integrations for Gash's Super Pylons."
+description = "SCC recipe, terminal and wireless item integrations."
 
 [[dependencies.gash_scc_additions]]
 modId = "neoforge"
@@ -44,6 +44,20 @@ type = "optional"
 versionRange = "[0,)"
 ordering = "AFTER"
 side = "CLIENT"
+
+[[dependencies.gash_scc_additions]]
+modId = "emi"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.gash_scc_additions]]
+modId = "curios"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
 
 [[dependencies.gash_scc_additions]]
 modId = "mekanism"
