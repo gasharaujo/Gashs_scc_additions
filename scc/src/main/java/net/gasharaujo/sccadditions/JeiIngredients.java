@@ -4,10 +4,12 @@ import de.scc.calculator.calc.StackKey;
 import de.scc.calculator.compat.mekanism.MekChemicals;
 import de.scc.calculator.network.SubstanceItem;
 import java.util.stream.Stream;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class JeiIngredients {
@@ -17,6 +19,16 @@ public final class JeiIngredients {
 
     public static void runtime(IJeiRuntime active) {
         runtime = active;
+    }
+
+    static ItemStack hoveredItem() {
+        IJeiRuntime jei = runtime;
+        if (jei == null) return ItemStack.EMPTY;
+        return jei.getIngredientListOverlay().getIngredientUnderMouse()
+            .or(() -> jei.getBookmarkOverlay().getIngredientUnderMouse())
+            .flatMap(ingredient -> ingredient.getIngredient(VanillaTypes.ITEM_STACK))
+            .or(() -> jei.getRecipesGui().getIngredientUnderMouse(VanillaTypes.ITEM_STACK))
+            .orElse(ItemStack.EMPTY);
     }
 
     public static Object hoveredSubstance(boolean recipeScreen) {

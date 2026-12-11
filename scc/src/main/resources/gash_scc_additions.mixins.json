@@ -13,8 +13,10 @@
   ],
   "client": [
     "CustomRecipeScreenMixin",
+    "EmiWirelessStockMixin",
     "JeiRuntimeMixin",
     "JeiTransferMixin",
+    "JeiWirelessStockMixin",
     "SccClientEventsMixin",
     "TerminalScreenMixin"
   ],

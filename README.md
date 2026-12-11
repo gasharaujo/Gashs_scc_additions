@@ -11,9 +11,12 @@ Addon de Gasharaujo para usar com [Gash's Super Pylons](https://github.com/gasha
 
 Baixe o JAR correspondente à sua versão na [página de releases](https://github.com/Gasharaujo/Gashs_scc_additions/releases). Instale o addon no cliente e no servidor para usar receitas personalizadas com tags e gases em multiplayer.
 
-SCC, JEI, Mekanism e Super Pylons são integrações opcionais. As receitas personalizadas precisam do SCC 1.6.5 ou posterior. Os pedidos pelo visualizador usam JEI. As entradas de gás aparecem quando o SCC consegue acessar a API química do Mekanism.
+SCC, JEI, EMI, Curios, Mekanism e Super Pylons são integrações opcionais. Os recursos do SCC usam a versão 1.6.5 ou posterior. As entradas de gás aparecem quando o SCC consegue acessar a API química do Mekanism.
 
 ## Como usar
+
+- **Usar o terminal wireless pelo JEI ou EMI.** Vincule um terminal wireless do SCC e leve-o no inventário ou em um slot do Curios. Em uma tela de inventário, use **Ctrl + Shift + clique esquerdo** sobre um item da lista ou dos favoritos para retirar até uma pilha para o seu inventário. Se não houver estoque livre, o atalho abre a janela de pedido do SCC. Use **Ctrl + clique do meio** para abrir a janela de pedido diretamente.
+- **Ver o estoque SCC.** A quantidade armazenada aparece nos ícones da lista e dos favoritos enquanto o terminal tem acesso à rede. Em multiplayer, instale o addon no cliente e no servidor. No Minecraft 26.1.2, use o [EMI Port Forward](https://www.curseforge.com/minecraft/mc-mods/pf-emi/files/9587229) para a integração com EMI.
 
 - **Pedir líquidos no JEI.** Com o terminal do SCC aberto, segure **Ctrl** e clique com o botão esquerdo no líquido que deseja pedir. O atalho funciona também na visualização de receitas que foi aberta a partir do terminal. A janela de pedidos usa as mesmas receitas que o terminal do SCC, inclusive transformações de líquidos quando disponíveis.
 - **Pedir gases.** Use o mesmo atalho no gás, ou abra o pedido pelo terminal do SCC. A rede precisa de uma receita e de um Processing Calculator ligado à máquina adequada.
@@ -26,6 +29,6 @@ O Item Storage abre outro slot para a mesma variante do item ao chegar a 2.147.4
 
 ## Compilação
 
-Em cada diretório de versão, execute `gradlew.bat build` com o JDK da tabela. Os JARs são gerados em `build/libs`. Para compilar usando os JARs locais do SCC e do JEI, passe `-PsccJar=<caminho>` e `-PjeiJar=<caminho>`.
+Em cada diretório de versão, execute `gradlew.bat build` com o JDK da tabela. Os JARs são gerados em `build/libs`. Para usar JARs locais durante a compilação, passe `-PsccJar=<caminho>`, `-PjeiJar=<caminho>` ou `-PemiJar=<caminho>`.
 
-As sondas em `tests/` rodam como mods de verificação separados. Compile `SccRecipeProbe.java` junto com `SccStorageChecks.java` para o servidor. Compile `SccClientProbe.java` separadamente para o cliente. Use o classpath da versão, o addon e o SCC, com a API do JEI na sonda de cliente. As sondas verificam receitas, interface e armazenamento.
+As sondas em `tests/` rodam como mods de verificação separados. Compile `SccRecipeProbe.java` junto com `SccStorageChecks.java` para o servidor. Compile `SccClientProbe.java` separadamente para testar o editor e a integração com JEI. A sonda `SccWirelessProbe.java` usa o classpath da versão, o addon, SCC, JEI, EMI e Curios na compilação. Rode-a em um mundo descartável com SCC, Curios e um visualizador por vez para testar a lista, os favoritos, a contagem de estoque, a retirada e a janela de pedido.
