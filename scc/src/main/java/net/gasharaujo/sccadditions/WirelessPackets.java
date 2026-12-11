@@ -17,7 +17,12 @@ final class WirelessPackets {
     static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1").optional();
         registrar.playToServer(Action.TYPE, Action.CODEC, (payload, context) -> {
-            if (context.player() instanceof ServerPlayer player) WirelessNetwork.act(player, payload);
+            if (context.player() instanceof ServerPlayer player) {
+                WirelessNetwork.act(player, payload.key(), payload.order() ? Click.ORDER : Click.STACK);
+            }
+        });
+        registrar.playToServer(TakeOne.TYPE, TakeOne.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) WirelessNetwork.act(player, payload.key(), Click.SINGLE);
         });
         registrar.playToServer(Query.TYPE, Query.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) WirelessNetwork.answer(player, payload);
@@ -26,12 +31,22 @@ final class WirelessPackets {
         registrar.playToClient(OpenOrder.TYPE, OpenOrder.CODEC, (payload, context) -> WirelessClient.openOrder(payload));
     }
 
+    enum Click { STACK, SINGLE, ORDER }
+
     record Action(String key, boolean order) implements CustomPacketPayload {
         static final Type<Action> TYPE = new Type<>(SccAdditions.id("wireless_action"));
         static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.composite(
             ByteBufCodecs.stringUtf8(KEY_LENGTH), Action::key, ByteBufCodecs.BOOL, Action::order, Action::new);
 
         @Override public Type<Action> type() { return TYPE; }
+    }
+
+    record TakeOne(String key) implements CustomPacketPayload {
+        static final Type<TakeOne> TYPE = new Type<>(SccAdditions.id("wireless_take_one"));
+        static final StreamCodec<RegistryFriendlyByteBuf, TakeOne> CODEC =
+            ByteBufCodecs.stringUtf8(KEY_LENGTH).map(TakeOne::new, TakeOne::key).cast();
+
+        @Override public Type<TakeOne> type() { return TYPE; }
     }
 
     record Query(int generation, List<String> keys) implements CustomPacketPayload {

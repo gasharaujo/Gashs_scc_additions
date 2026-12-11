@@ -5,5 +5,9 @@
   "gash_scc_additions.tag.cycle": "Ctrl + middle click to cycle item tags",
   "gash_scc_additions.wireless.unavailable": "Wireless terminal has no reachable antenna",
   "gash_scc_additions.wireless.offline": "The SCC network is offline",
+  "gash_scc_additions.wireless.modifiers": "Wireless withdrawal modifiers",
+  "gash_scc_additions.wireless.modifier.shift": "Shift",
+  "gash_scc_additions.wireless.modifier.ctrl": "Ctrl",
+  "gash_scc_additions.wireless.modifier.alt": "Alt",
   "gash_scc_additions.wireless.full": "There is no room for this item in your inventory"
 }
