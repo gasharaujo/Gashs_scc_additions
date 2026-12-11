@@ -45,12 +45,15 @@ public final class WirelessClient {
         return count == null || ticks >= count.expireAt() ? -1 : count.value();
     }
 
-    static boolean request(ItemStack stack, boolean order) {
+    static boolean request(ItemStack stack, WirelessPackets.Click click) {
         if (!active() || stack.isEmpty()) return false;
         String key = key(stack);
         if (key == null) return false;
-        send(new WirelessPackets.Action(key, order));
-        return true;
+        return switch (click) {
+            case STACK -> send(new WirelessPackets.Action(key, false));
+            case SINGLE -> send(new WirelessPackets.TakeOne(key));
+            case ORDER -> send(new WirelessPackets.Action(key, true));
+        };
     }
 
     static void tick() {
@@ -114,11 +117,11 @@ public final class WirelessClient {
         return encoded.length() <= WirelessPackets.KEY_LENGTH ? encoded : null;
     }
 
-    private static void send(CustomPacketPayload payload) {
+    private static boolean send(CustomPacketPayload payload) {
         var listener = Minecraft.getInstance().getConnection();
-        if (listener != null && NetworkRegistry.hasChannel(listener, payload.type().id())) {
-            listener.send(new ServerboundCustomPayloadPacket(payload));
-        }
+        if (listener == null || !NetworkRegistry.hasChannel(listener, payload.type().id())) return false;
+        listener.send(new ServerboundCustomPayloadPacket(payload));
+        return true;
     }
 
     private record Count(long value, int refreshAt, int expireAt) {}

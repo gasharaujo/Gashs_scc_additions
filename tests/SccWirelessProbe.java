@@ -1,5 +1,8 @@
 package net.gasharaujo.sccadditions.probe;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import de.scc.calculator.SccConfig;
+import de.scc.calculator.client.SccSettingsScreen;
 import de.scc.calculator.client.screen.NetworkTerminalScreen;
 import de.scc.calculator.calc.StackKey;
 import de.scc.calculator.network.CalculatorControllerBlockEntity;
@@ -20,6 +23,8 @@ import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.gasharaujo.sccadditions.TerminalOrders;
 import net.gasharaujo.sccadditions.WirelessClient;
+import net.gasharaujo.sccadditions.WirelessModifier;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -34,6 +39,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.lwjgl.glfw.GLFW;
 import top.theillusivec4.curios.api.CuriosApi;
 
 @Mod(value = "sccadditionswirelessprobe", dist = Dist.CLIENT)
@@ -50,7 +56,7 @@ public final class SccWirelessProbe {
 
     public SccWirelessProbe() throws ReflectiveOperationException {
         var events = Class.forName("net.gasharaujo.sccadditions.WirelessClientEvents");
-        requestAt = events.getDeclaredMethod("requestAt", int.class, int.class, boolean.class);
+        requestAt = events.getDeclaredMethod("requestAt", int.class, int.class, int.class, int.class);
         requestAt.setAccessible(true);
         counts = field(WirelessClient.class, "COUNTS");
         NeoForge.EVENT_BUS.addListener(this::tick);
@@ -59,7 +65,7 @@ public final class SccWirelessProbe {
     private void tick(ClientTickEvent.Post event) {
         var game = Minecraft.getInstance();
         var server = game.getSingleplayerServer();
-        if (server == null || game.player == null || stage == 6) return;
+        if (server == null || game.player == null || stage == 9) return;
         ticks++;
         try {
             var player = server.getPlayerList().getPlayer(game.player.getUUID());
@@ -73,11 +79,19 @@ public final class SccWirelessProbe {
             }
             switch (stage) {
                 case 0 -> {
+                    if (game.screen != null) return;
+                    KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_F7));
+                    advance();
+                }
+                case 1 -> {
+                    if (!(game.screen instanceof SccSettingsScreen settings) || ticks - stageAt < 4) return;
+                    verifySettings(settings);
+                    settings.onClose();
                     item = new ItemStack(Items.DIAMOND);
                     server.execute(() -> setup(player));
                     advance();
                 }
-                case 1 -> {
+                case 2 -> {
                     if (!(game.screen instanceof ContainerScreen) || !WirelessClient.active()) return;
                     if (!configuredViewer) {
                         if (emi ? !Emi.setup() : !Jei.setup()) return;
@@ -85,9 +99,10 @@ public final class SccWirelessProbe {
                     }
                     if (!hasStock(96)) return;
                     stockReady = true;
-                    if (click(game, false, false)) advance();
+                    require(!click(game, false, GLFW.GLFW_MOUSE_BUTTON_LEFT, 0), "plain click is available by default");
+                    if (click(game, false, GLFW.GLFW_MOUSE_BUTTON_LEFT, GLFW.GLFW_MOD_SHIFT)) advance();
                 }
-                case 2 -> {
+                case 3 -> {
                     if (inventoryCount(game) != 64 || !hasStock(32)) return;
                     require(game.screen instanceof ContainerScreen, "pull keeps the original chest open");
                     server.execute(() -> {
@@ -97,22 +112,35 @@ public final class SccWirelessProbe {
                         require(!WirelessAccess.findAny(player).isEmpty(), "server discovers the terminal in Curios");
                         player.containerMenu.broadcastChanges();
                     });
+                    WirelessModifier.CTRL.setSelected(true);
                     advance();
                 }
-                case 3 -> {
-                    if (!game.player.getInventory().getItem(10).isEmpty() || !WirelessClient.active()) return;
-                    if (click(game, true, false)) advance();
-                }
                 case 4 -> {
-                    if (inventoryCount(game) != 96 || !hasStock(0)) return;
-                    require(game.screen instanceof ContainerScreen, "bookmark pull keeps the chest open");
-                    if (click(game, true, true)) advance();
+                    if (!game.player.getInventory().getItem(10).isEmpty() || !WirelessClient.active()) return;
+                    require(!click(game, true, GLFW.GLFW_MOUSE_BUTTON_RIGHT, GLFW.GLFW_MOD_SHIFT),
+                        "Shift alone does not match Shift + Ctrl");
+                    require(!click(game, true, GLFW.GLFW_MOUSE_BUTTON_RIGHT, GLFW.GLFW_MOD_SHIFT | GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_ALT),
+                        "extra modifiers do not match Shift + Ctrl");
+                    if (click(game, true, GLFW.GLFW_MOUSE_BUTTON_RIGHT, GLFW.GLFW_MOD_SHIFT | GLFW.GLFW_MOD_CONTROL)) advance();
                 }
                 case 5 -> {
+                    if (inventoryCount(game) != 65 || !hasStock(31)) return;
+                    require(game.screen instanceof ContainerScreen, "single-item pull keeps the chest open");
+                    if (click(game, true, GLFW.GLFW_MOUSE_BUTTON_LEFT, GLFW.GLFW_MOD_SHIFT | GLFW.GLFW_MOD_CONTROL)) advance();
+                }
+                case 6 -> {
+                    if (inventoryCount(game) != 96 || !hasStock(0)) return;
+                    require(game.screen instanceof ContainerScreen, "bookmark pull keeps the chest open");
+                    if (click(game, true, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, GLFW.GLFW_MOD_CONTROL)) advance();
+                }
+                case 7 -> {
                     if (!(game.screen instanceof NetworkTerminalScreen<?> terminal)
                             || !((TerminalOrders) terminal).sccAdditions$modalOpen()) return;
+                    advance();
+                }
+                case 8 -> {
                     System.out.println("[scc-wireless-probe] PASS " + (emi ? "EMI" : "JEI")
-                        + " index and favorites, rendered stock updates, inventory and Curios withdrawal, SCC order dialog");
+                        + " F7 checkboxes and persistence, exact modifiers, stack and single-item withdrawal, inventory and Curios, SCC order dialog");
                     advance();
                 }
                 default -> throw new AssertionError(stage);
@@ -132,15 +160,53 @@ public final class SccWirelessProbe {
         return ((Map<?, ?>) counts.get(null)).containsKey("minecraft:diamond") && WirelessClient.count(item) == amount;
     }
 
-    private boolean click(Minecraft game, boolean bookmark, boolean order) throws ReflectiveOperationException {
+    private boolean click(Minecraft game, boolean bookmark, int button, int pressed) throws ReflectiveOperationException {
         var window = game.getWindow();
         for (int y = 4; y < window.getGuiScaledHeight(); y += 8) {
             for (int x = 4; x < window.getGuiScaledWidth(); x += 8) {
                 boolean matches = emi ? Emi.matches(x, y, bookmark) : Jei.matches(game, x, y, bookmark);
-                if (matches) return (boolean) requestAt.invoke(null, x, y, order);
+                if (matches) return (boolean) requestAt.invoke(null, x, y, button, pressed);
             }
         }
         return false;
+    }
+
+    private static void verifySettings(SccSettingsScreen settings) throws ReflectiveOperationException {
+        require(WirelessModifier.SHIFT.selected() && !WirelessModifier.CTRL.selected() && !WirelessModifier.ALT.selected(),
+            "Shift is the only default modifier");
+        var listTop = SccSettingsScreen.class.getDeclaredMethod("listTop");
+        listTop.setAccessible(true);
+        int y = (int) listTop.invoke(settings) + 10;
+        int x = field(SccSettingsScreen.class, "left").getInt(settings) + field(SccSettingsScreen.class, "W").getInt(settings) - 22;
+        clickCheckbox(settings, x, y + 40);
+        clickCheckbox(settings, x, y + 60);
+        require(WirelessModifier.CTRL.selected() && WirelessModifier.ALT.selected(), "F7 enables Ctrl and Alt");
+        clickCheckbox(settings, x, y + 20);
+        SccConfig.load();
+        require(!WirelessModifier.SHIFT.selected() && WirelessModifier.CTRL.selected() && WirelessModifier.ALT.selected(),
+            "F7 modifier changes survive reload");
+        clickCheckbox(settings, x, y + 40);
+        clickCheckbox(settings, x, y + 60);
+        require(!WirelessModifier.SHIFT.selected() && !WirelessModifier.CTRL.selected() && !WirelessModifier.ALT.selected(),
+            "all checkboxes can be unchecked");
+        clickCheckbox(settings, x, y + 20);
+        require(WirelessModifier.SHIFT.selected(), "F7 restores the default");
+    }
+
+    private static void clickCheckbox(SccSettingsScreen settings, double x, double y) throws ReflectiveOperationException {
+        Class<SccSettingsScreen> type = SccSettingsScreen.class;
+        boolean clicked;
+        try {
+            clicked = (boolean) type.getMethod("mouseClicked", double.class, double.class, int.class)
+                .invoke(settings, x, y, GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        } catch (NoSuchMethodException modernInput) {
+            var info = Class.forName("net.minecraft.client.input.MouseButtonInfo");
+            var event = Class.forName("net.minecraft.client.input.MouseButtonEvent");
+            var button = info.getConstructor(int.class, int.class).newInstance(GLFW.GLFW_MOUSE_BUTTON_LEFT, 0);
+            var mouse = event.getConstructor(double.class, double.class, info).newInstance(x, y, button);
+            clicked = (boolean) type.getMethod("mouseClicked", event, boolean.class).invoke(settings, mouse, false);
+        }
+        require(clicked, "F7 checkbox click was handled");
     }
 
     private static int inventoryCount(Minecraft game) {

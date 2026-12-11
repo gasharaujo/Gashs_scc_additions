@@ -8,13 +8,21 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 public final class RecipeGraphics {
     private RecipeGraphics() {}
 
     public static boolean control() { return Minecraft.getInstance().hasControlDown(); }
     public static boolean shift() { return Minecraft.getInstance().hasShiftDown(); }
+    public static boolean alt() { return Minecraft.getInstance().hasAltDown(); }
+
+    public static void checkbox(Object graphics, int x, int y, boolean checked) {
+        var sprite = Identifier.withDefaultNamespace(checked ? "widget/checkbox_selected" : "widget/checkbox");
+        ((GuiGraphicsExtractor) graphics).blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 12, 12, -1);
+    }
 
     public static void stockCount(Object graphics, int x, int y, long count) {
         SccGui.count((GuiGraphicsExtractor) graphics, Minecraft.getInstance().font, x - 1, y - 1, SccGui.shortNumber(count));

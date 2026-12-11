@@ -25,16 +25,31 @@ final class WirelessClientEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void click(ScreenEvent.MouseButtonPressed.Pre event) {
-        if (!SCC || !RecipeGraphics.control()) return;
-        boolean order = event.getButton() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE;
-        boolean pull = event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT && RecipeGraphics.shift();
-        if ((order || pull) && requestAt((int) event.getMouseX(), (int) event.getMouseY(), order)) event.setCanceled(true);
+        if (!SCC || !WirelessClient.active()) return;
+        int pressed = (RecipeGraphics.shift() ? GLFW.GLFW_MOD_SHIFT : 0)
+            | (RecipeGraphics.control() ? GLFW.GLFW_MOD_CONTROL : 0)
+            | (RecipeGraphics.alt() ? GLFW.GLFW_MOD_ALT : 0);
+        if (requestAt((int) event.getMouseX(), (int) event.getMouseY(), event.getButton(), pressed)) event.setCanceled(true);
     }
 
-    static boolean requestAt(int x, int y, boolean order) {
+    static boolean requestAt(int x, int y, int button, int pressed) {
         if (!WirelessClient.active()) return false;
+        var action = actionFor(button, pressed);
+        if (action == null) return false;
         ItemStack stack = EMI ? EmiIngredients.hoveredItem(x, y) : ItemStack.EMPTY;
         if (stack.isEmpty() && JEI) stack = JeiIngredients.hoveredItem();
-        return WirelessClient.request(stack, order);
+        return WirelessClient.request(stack, action);
+    }
+
+    private static WirelessPackets.Click actionFor(int button, int pressed) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE && (pressed & GLFW.GLFW_MOD_CONTROL) != 0) {
+            return WirelessPackets.Click.ORDER;
+        }
+        if (!WirelessModifier.matches(pressed)) return null;
+        return switch (button) {
+            case GLFW.GLFW_MOUSE_BUTTON_LEFT -> WirelessPackets.Click.STACK;
+            case GLFW.GLFW_MOUSE_BUTTON_RIGHT -> WirelessPackets.Click.SINGLE;
+            default -> null;
+        };
     }
 }

@@ -18,7 +18,9 @@
     "JeiTransferMixin",
     "JeiWirelessStockMixin",
     "SccClientEventsMixin",
-    "TerminalScreenMixin"
+    "TerminalScreenMixin",
+    "WirelessConfigMixin",
+    "WirelessSettingsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

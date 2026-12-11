@@ -46,9 +46,9 @@ final class WirelessNetwork {
         PacketDistributor.sendToPlayer(player, new WirelessPackets.Stock(query.generation(), query.keys(), counts));
     }
 
-    static void act(ServerPlayer player, WirelessPackets.Action action) {
+    static void act(ServerPlayer player, String encoded, WirelessPackets.Click click) {
         if (!ready(LAST_ACTION, player, 3)) return;
-        StackKey key = itemKey(action.key());
+        StackKey key = itemKey(encoded);
         if (key == null) return;
         ItemStack terminal = WirelessAccess.findAny(player);
         var antenna = antenna(player, terminal, true);
@@ -63,8 +63,8 @@ final class WirelessNetwork {
         }
         if (!SccSecurity.check(player, network, SccSecurity.Right.TAKE)) return;
 
-        if (!action.order()) {
-            int limit = key.display().getMaxStackSize();
+        if (click != WirelessPackets.Click.ORDER) {
+            int limit = click == WirelessPackets.Click.SINGLE ? 1 : key.display().getMaxStackSize();
             ItemStack available = network.extractFree(key, limit, true);
             if (!available.isEmpty()) {
                 Inventory inventory = player.getInventory();
@@ -93,7 +93,7 @@ final class WirelessNetwork {
         if (player.containerMenu instanceof TerminalMenu menu && menu.wireless() && pos.equals(menu.pos()) && dim.equals(menu.dim())
                 || player.containerMenu instanceof CraftingTerminalMenu crafting && crafting.wireless()
                     && pos.equals(crafting.pos()) && dim.equals(crafting.dim())) {
-            PacketDistributor.sendToPlayer(player, new WirelessPackets.OpenOrder(action.key()));
+            PacketDistributor.sendToPlayer(player, new WirelessPackets.OpenOrder(encoded));
         }
     }
 

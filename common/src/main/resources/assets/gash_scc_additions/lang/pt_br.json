@@ -5,5 +5,9 @@
   "gash_scc_additions.tag.cycle": "Ctrl + clique do meio para alternar a tag do item",
   "gash_scc_additions.wireless.unavailable": "Terminal wireless sem antena acessível",
   "gash_scc_additions.wireless.offline": "A rede do SCC está offline",
+  "gash_scc_additions.wireless.modifiers": "Modificadores da retirada wireless",
+  "gash_scc_additions.wireless.modifier.shift": "Shift",
+  "gash_scc_additions.wireless.modifier.ctrl": "Ctrl",
+  "gash_scc_additions.wireless.modifier.alt": "Alt",
   "gash_scc_additions.wireless.full": "Sem espaço para este item no inventário"
 }

@@ -15,7 +15,8 @@ SCC, JEI, EMI, Curios, Mekanism e Super Pylons são integrações opcionais. Os 
 
 ## Como usar
 
-- **Usar o terminal wireless pelo JEI ou EMI.** Vincule um terminal wireless do SCC e leve-o no inventário ou em um slot do Curios. Em uma tela de inventário, use **Ctrl + Shift + clique esquerdo** sobre um item da lista ou dos favoritos para retirar até uma pilha para o seu inventário. Se não houver estoque livre, o atalho abre a janela de pedido do SCC. Use **Ctrl + clique do meio** para abrir a janela de pedido diretamente.
+- **Usar o terminal wireless pelo JEI ou EMI.** Vincule um terminal wireless do SCC e leve-o no inventário ou em um slot do Curios. Em uma tela de inventário, use **Shift + clique esquerdo** sobre um item da lista ou dos favoritos para retirar até uma pilha, ou **Shift + clique direito** para retirar uma unidade. Se não houver estoque livre, o atalho abre a janela de pedido do SCC. Use **Ctrl + clique do meio** para abrir a janela de pedido diretamente.
+- **Configurar o atalho de retirada.** Abra o menu do SCC com **F7**. Em **Modificadores da retirada wireless**, marque qualquer combinação de **Shift**, **Ctrl** e **Alt**. Segure exatamente as teclas marcadas ao clicar. Com as três caixas desmarcadas, o clique sozinho retira o item.
 - **Ver o estoque SCC.** A quantidade armazenada aparece nos ícones da lista e dos favoritos enquanto o terminal tem acesso à rede. Em multiplayer, instale o addon no cliente e no servidor. No Minecraft 26.1.2, use o [EMI Port Forward](https://www.curseforge.com/minecraft/mc-mods/pf-emi/files/9587229) para a integração com EMI.
 
 - **Pedir líquidos no JEI.** Com o terminal do SCC aberto, segure **Ctrl** e clique com o botão esquerdo no líquido que deseja pedir. O atalho funciona também na visualização de receitas que foi aberta a partir do terminal. A janela de pedidos usa as mesmas receitas que o terminal do SCC, inclusive transformações de líquidos quando disponíveis.

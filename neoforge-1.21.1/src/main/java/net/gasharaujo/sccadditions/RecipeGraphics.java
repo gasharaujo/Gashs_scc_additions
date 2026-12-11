@@ -10,12 +10,19 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 public final class RecipeGraphics {
     private RecipeGraphics() {}
 
     public static boolean control() { return Screen.hasControlDown(); }
     public static boolean shift() { return Screen.hasShiftDown(); }
+    public static boolean alt() { return Screen.hasAltDown(); }
+
+    public static void checkbox(Object graphics, int x, int y, boolean checked) {
+        var sprite = ResourceLocation.withDefaultNamespace(checked ? "widget/checkbox_selected" : "widget/checkbox");
+        ((GuiGraphics) graphics).blitSprite(sprite, x, y, 12, 12);
+    }
 
     public static void stockCount(Object graphics, int x, int y, long count) {
         SccGui.count((GuiGraphics) graphics, Minecraft.getInstance().font, x - 1, y - 1, SccGui.shortNumber(count));
